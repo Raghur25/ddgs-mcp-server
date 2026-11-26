@@ -2,7 +2,7 @@
 
 An MCP server that exposes web search as a tool, backed by the [`ddgs`](https://pypi.org/project/ddgs/) library (DuckDuckGo metasearch). Runs over **stdio** for desktop clients or **Streamable HTTP** for network clients.
 
-This is the companion to [`mcp-transport-lab`](../MCP): that repo isolates the transport, this one adds a tool with a real, fallible dependency.
+This is the companion to `mcp-transport-lab`: that repo isolates the transport, this one adds a tool with a real, fallible dependency.
 
 ## Tool
 
