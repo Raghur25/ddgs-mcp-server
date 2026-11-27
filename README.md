@@ -48,7 +48,7 @@ Create `.env` in the repo root (already git-ignored):
 ```dotenv
 OPENAI_BASE_URL=http://your-endpoint/v1
 OPENAI_API_KEY=your-key
-QWEN_MODEL=qwen3
+OPENAI_MODEL=your-model-name   # any model your endpoint serves, e.g. qwen3, llama3, gpt-4o
 # Optional; defaults to the server started above
 # MCP_URL=http://127.0.0.1:8001/mcp
 ```

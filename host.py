@@ -28,8 +28,8 @@ from openai.types.chat.chat_completion_message_function_tool_call import (
 
 DEFAULT_MCP_URL = "http://127.0.0.1:8001/mcp"
 DEFAULT_PROMPT = "Who is the new lead actor for James Bond?"
-MAX_TOOL_ROUNDS = 5
-MAX_TOOL_OUTPUT_CHARS = 1000
+MAX_TOOL_ROUNDS = 10
+MAX_TOOL_OUTPUT_CHARS = 10000
 
 # Windows consoles default to cp1252 and search snippets contain non-ASCII text.
 if isinstance(sys.stdout, io.TextIOWrapper):
@@ -165,7 +165,7 @@ async def run(llm: AsyncOpenAI, session: ClientSession, prompt: str, model: str)
 async def main() -> None:
     load_dotenv()
 
-    missing = [name for name in ("OPENAI_BASE_URL", "OPENAI_API_KEY", "QWEN_MODEL") if not os.environ.get(name)]
+    missing = [name for name in ("OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_MODEL") if not os.environ.get(name)]
     if missing:
         raise SystemExit(
             f"Missing {', '.join(missing)}. Add them to .env (see README) or export them in your shell."
@@ -173,7 +173,7 @@ async def main() -> None:
 
     base_url = os.environ["OPENAI_BASE_URL"]
     api_key = os.environ["OPENAI_API_KEY"]
-    model = os.environ["QWEN_MODEL"]
+    model = os.environ["OPENAI_MODEL"]
     mcp_url = os.environ.get("MCP_URL", DEFAULT_MCP_URL)
     prompt = " ".join(sys.argv[1:]).strip() or DEFAULT_PROMPT
 
