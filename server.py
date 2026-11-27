@@ -23,7 +23,7 @@ _TIER_2_BACKEND = "duckduckgo,startpage,mojeek"
 mcp = MCPServer("DuckDuckGo Search Server")
 
 
-def _run_tier(ddgs: DDGS, query: str, max_results: int, region: str, backend: str) -> list[dict]:
+def _run_tier(ddgs, query: str, max_results: int, region: str, backend: str) -> list[dict]:
     try:
         return list(ddgs.text(query, max_results=max_results, region=region, backend=backend))
     except DDGSException as exc:

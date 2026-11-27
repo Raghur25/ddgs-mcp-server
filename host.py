@@ -79,7 +79,7 @@ async def call_tool(
 
     try:
         result = await session.call_tool(call.function.name, arguments=arguments)
-    except Exception as exc:  # MCP raises for unknown tools and transport failures
+    except Exception as exc:  # noqa: BLE001 -- MCPError and transport errors share no common base; a failed call must become text, not crash the loop.
         return f"Tool error: {exc}"
 
     text = tool_result_text(result)
