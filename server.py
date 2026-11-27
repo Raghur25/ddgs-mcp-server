@@ -4,13 +4,32 @@ import asyncio
 import sys
 
 from ddgs import DDGS
+from ddgs.exceptions import DDGSException
 from mcp.server.mcpserver import MCPServer
 
 DEFAULT_MAX_RESULTS = 5
-MAX_RESULTS_LIMIT = 10
+MAX_RESULTS_LIMIT = 30
 DEFAULT_REGION = "us-en"
 
+# Tier 1: tried first. Tier 2: only tried if tier 1 raises or returns nothing.
+# ddgs's own "auto" always leads with wikipedia/grokipedia and limits
+# concurrency for small max_results, so these tiers list real search engines
+# explicitly instead. "google" and "bing" are not valid backend keys in this
+# ddgs version (9.16.1) -- listing them is a silent no-op (ddgs logs a warning
+# and drops them), so tier 1 sticks to backends that actually exist.
+_TIER_1_BACKEND = "brave,yahoo"
+_TIER_2_BACKEND = "duckduckgo,startpage,mojeek"
+
 mcp = MCPServer("DuckDuckGo Search Server")
+
+
+def _run_tier(ddgs: DDGS, query: str, max_results: int, region: str, backend: str) -> list[dict]:
+    try:
+        return list(ddgs.text(query, max_results=max_results, region=region, backend=backend))
+    except DDGSException as exc:
+        if "no results" in str(exc).lower():
+            return []
+        raise
 
 
 def search_web(
@@ -28,8 +47,11 @@ def search_web(
     limit = max(1, min(max_results, MAX_RESULTS_LIMIT))
 
     try:
-        results = list(DDGS().text(query, max_results=limit, region=region))
-    except Exception as exc:  # ddgs raises engine-specific errors with no stable base class
+        with DDGS() as ddgs:
+            results = _run_tier(ddgs, query, limit, region, _TIER_1_BACKEND)
+            if not results:
+                results = _run_tier(ddgs, query, limit, region, _TIER_2_BACKEND)
+    except DDGSException as exc:
         return f"Search failed: {exc}"
 
     if not results:
@@ -55,7 +77,7 @@ async def web_search(
 
     Args:
         query: The search query.
-        max_results: Number of results to return, capped at 10.
+        max_results: Number of results to return, capped at 30.
         region: Region code such as "us-en", "uk-en", or "in-en".
     """
     # DDGS is blocking; run it off the event loop so other requests are not stalled.
