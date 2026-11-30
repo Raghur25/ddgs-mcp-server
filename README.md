@@ -2,7 +2,6 @@
 
 An MCP server that exposes web search as a tool, backed by the [`ddgs`](https://pypi.org/project/ddgs/) library (DuckDuckGo metasearch). Runs over **stdio** for desktop clients or **Streamable HTTP** for network clients.
 
-This is the companion to `mcp-transport-lab`: that repo isolates the transport, this one adds a tool with a real, fallible dependency.
 
 ## Tool
 
@@ -29,8 +28,6 @@ uv run python server.py        # stdio
 uv run python server.py http   # Streamable HTTP on http://127.0.0.1:8001/mcp
 ```
 
-Port `8001` is deliberate: `mcp-transport-lab` uses `8000`, so both servers can run side by side.
-
 Smoke test against the HTTP server with the official MCP Inspector:
 
 ```powershell
@@ -43,7 +40,7 @@ uv run mcp dev server.py
 `web_search` to an OpenAI-compatible chat endpoint, executes the tool calls the
 model requests, and returns the model's final answer.
 
-Create `.env` in the repo root (already git-ignored):
+Create `.env` in the repo root:
 
 ```dotenv
 OPENAI_BASE_URL=http://your-endpoint/v1
